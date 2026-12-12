@@ -1,0 +1,13 @@
+# Validation and scratch files
+*.log
+*.tmp
+*.bak
+
+# Editor / IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
