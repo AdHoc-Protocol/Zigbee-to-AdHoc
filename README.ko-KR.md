@@ -13,7 +13,7 @@
 - **명세 하나에서 언어 열 개**: 운영 체제 없는 마이크로컨트롤러의 C, C++, Rust, 그리고 컴퓨터의 Java, C#, TypeScript, Go, Swift, Dart, Python.
 - **오류도 경고도 없습니다.** AdHocAgent는 모든 프로젝트를 받아들입니다: 코어, 각 클러스터 단독, 장치, 예제, 모든 클러스터 전체.
 
-**목차:** [두 가지 이념](#two-ideologies-of-a-protocol) · [온도계 하나](#one-thermometer-two-protocols) · [두 경우 모두](#adhoc-covers-both-cases) · [두 세계](#two-worlds-one-description) · [MQTT 없이](#no-mqtt-your-own-broker-in-half-an-hour) · [어떤 프로토콜](#which-protocol-for-which-case) · [구성](#how-the-description-is-organized) · [장치 기술](#describe-a-device) · [매핑](#how-zigbee-maps-onto-adhoc) · [출처](#sources-and-copyright)
+**목차:** [두 가지 이념](#two-ideologies-of-a-protocol) · [온도계 하나](#one-thermometer-two-protocols) · [두 경우 모두](#adhoc-covers-both-cases) · [두 세계](#two-worlds-one-description) · [MQTT 없이](#no-mqtt-your-own-broker-in-half-an-hour) · [어떤 프로토콜](#which-protocol-for-which-case) · [구성](#how-the-description-is-organized) · [장치 기술](#describe-a-device) · [매핑](#how-zigbee-maps-onto-adhoc)
 
 <a id="two-ideologies-of-a-protocol"></a>
 ## 프로토콜의 두 가지 이념
@@ -339,10 +339,14 @@ AdHocAgent는 번호 테이블을 씁니다: 각 파일 맨 위의 `/** packs �
 <a id="departures-from-the-specification"></a>
 ### 사양과 다른 점
 
-- **설계상 와이어 호환이 아닙니다.** 호환성은 목표가 아닙니다. Zigbee의 와이어 형식에는 IEEE 802.15.4 PHY와 MAC, NWK 프레임 헤더와 APS 프레임 헤더, 프레임 카운터가 포함됩니다. 또한 CCM* 보조 보안 헤더와 MIC도 포함됩니다. AdHoc은 자체 와이어 형식을 생성하므로, 이 항목 중 어느 것도 와이어로 나가지 않습니다. 숫자는 참고용으로, 그리고 실제 Zigbee 스택으로 가는 브리지용으로 상수와 열거형으로 남습니다.
+<details>
+<summary>보안, 라우팅, 전송</summary>
+
 - **보안.** 명세는 NWK 프레임과 APS 프레임의 CCM* 암호화를 모델링하지 않습니다. AdHoc 변환 체인의 암호화 단계에는 운영 체제가 필요하지만 대부분의 Zigbee 장치 펌웨어에는 운영 체제가 없으므로, 명세는 이 암호화 단계를 붙이지 않습니다. 키와 키 교환 명령(Transport Key, 키 협상, Verify Key, Confirm Key)은 명세 안의 데이터입니다.
 - **라우팅.** 라우트 탐색, 라우트 레코드, 소스 라우팅은 `Link`의 NWK 명령입니다. 라우터는 이 명령으로 `Mesh` 터널의 다음 홉을 선택합니다.
 - **단편화, APS 확인 응답, 중복 거부**는 AdHoc 전송 계층이 맡는 일입니다.
+
+</details>
 
 <a id="what-is-covered"></a>
 ### 다루는 범위
@@ -380,17 +384,3 @@ AdHocAgent는 번호 테이블을 씁니다: 각 파일 맨 위의 `/** packs �
 - AdHoc은 멤버가 하나인 열거형을 받아들이지 않습니다. 이 때문에 정의된 비트가 하나뿐인 비트맵은 상수나 `bool` 필드입니다.
 
 </details>
-
-<a id="sources-and-copyright"></a>
-## 출처와 저작권
-
-| 문서 | 버전 |
-|:--|:--|
-| Zigbee Specification (Core), CSA 문서 05-3474-23 | 리비전 23.2, 2025년 11월 10일(Zigbee 4.0) |
-| Zigbee Cluster Library Specification, 문서 07-5123 | 리비전 8, 2019년 12월(최신 공개 ZCL) |
-
-Connectivity Standards Alliance는 2025년 11월에 Zigbee 4.0을 발표했습니다. Zigbee 4.0은 Core R23.2에 Base Device Behavior 3.1, Device Type Library 1.0, Zigbee Direct 1.1을 합친 것입니다. Base Device Behavior는 프레임이 아니라, 커미셔닝 단계와 시간 제한 같은 절차의 모음입니다. Device Type Library는 장치 유형이 어떤 클러스터를 가져야 하는지 알려 줍니다. 이 두 문서는 프레임을 추가하지 않으므로, 변환에는 이 두 문서가 포함되지 않습니다.
-
-두 문서의 공식 출처는 CSA의 다운로드 양식입니다: https://csa-iot.org/developer-resource/specifications-download-request/.
-
-**저작권.** 사양의 저작권은 Connectivity Standards Alliance에 있습니다. 주석은 사양을 자체 표현으로 짧게 서술한 것이며, 섹션 참조가 붙어 있습니다. 주석은 사양 텍스트의 사본이 아닙니다. 식별자, 숫자, 표 데이터는 사양과 같습니다. 주석은 사양과 함께 읽으세요.

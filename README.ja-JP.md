@@ -13,7 +13,7 @@
 - **1 つの記述から 10 言語**：OS なしのマイクロコントローラー上の C、C++、Rust、さらにコンピューター上の Java、C#、TypeScript、Go、Swift、Dart、Python。
 - **エラーも警告もありません。** AdHocAgent はすべてのプロジェクトを受け入れます：コア、個々のクラスター、デバイス、例、すべてのクラスターをまとめたもの。
 
-**目次：** [2 つの思想](#two-ideologies-of-a-protocol) · [1 つの温度計](#one-thermometer-two-protocols) · [両方の場合](#adhoc-covers-both-cases) · [2 つの世界](#two-worlds-one-description) · [MQTT なし](#no-mqtt-your-own-broker-in-half-an-hour) · [どのプロトコルか](#which-protocol-for-which-case) · [構成](#how-the-description-is-organized) · [デバイスを記述する](#describe-a-device) · [対応付け](#how-zigbee-maps-onto-adhoc) · [出典](#sources-and-copyright)
+**目次：** [2 つの思想](#two-ideologies-of-a-protocol) · [1 つの温度計](#one-thermometer-two-protocols) · [両方の場合](#adhoc-covers-both-cases) · [2 つの世界](#two-worlds-one-description) · [MQTT なし](#no-mqtt-your-own-broker-in-half-an-hour) · [どのプロトコルか](#which-protocol-for-which-case) · [構成](#how-the-description-is-organized) · [デバイスを記述する](#describe-a-device) · [対応付け](#how-zigbee-maps-onto-adhoc)
 
 <a id="two-ideologies-of-a-protocol"></a>
 ## プロトコルの 2 つの思想
@@ -339,10 +339,14 @@ AdHocAgent は番号テーブルを書き込みます：各ファイルの先頭
 <a id="departures-from-the-specification"></a>
 ### 仕様からの逸脱
 
-- **設計上、ワイヤー上で互換性はありません。** 互換性は目的ではありません。Zigbee のワイヤー形式には、IEEE 802.15.4 の PHY と MAC、NWK と APS のフレームヘッダー、フレームカウンターが含まれます。CCM* の補助セキュリティヘッダーと MIC も含まれます。AdHoc は独自のワイヤー形式を生成するため、これらの項目はどれもワイヤーに載りません。番号は、参照用と実際の Zigbee スタックへのブリッジ用に、定数と列挙型として残ります。
+<details>
+<summary>セキュリティ、ルーティング、トランスポート</summary>
+
 - **セキュリティ。** 記述は、NWK フレームと APS フレームの CCM* 暗号化をモデル化しません。AdHoc の変換チェーンの暗号化ステージも付けません。これらのステージにはオペレーティングシステムが必要で、ほとんどの Zigbee デバイスのファームウェアにはオペレーティングシステムがないためです。鍵と鍵交換のコマンド（Transport Key、鍵ネゴシエーション、Verify Key、Confirm Key）は、記述の中のデータです。
 - **ルーティング。** ルート検出、ルートレコード、ソースルーティングは、`Link` 上の NWK コマンドです。ルーターはこれらを使って、`Mesh` トンネルの次ホップを選択します。
 - **フラグメンテーション、APS 確認応答、重複の拒否**は、AdHoc のトランスポートの仕事です。
+
+</details>
 
 <a id="what-is-covered"></a>
 ### 対象範囲
@@ -380,17 +384,3 @@ AdHocAgent は番号テーブルを書き込みます：各ファイルの先頭
 - AdHoc は、メンバーが 1 つの列挙型を受け入れません。このため、定義されたビットが 1 つだけのビットマップは、定数または `bool` フィールドです。
 
 </details>
-
-<a id="sources-and-copyright"></a>
-## 出典と著作権
-
-| 文書 | バージョン |
-|:--|:--|
-| Zigbee Specification (Core)、CSA 文書 05-3474-23 | リビジョン 23.2、2025 年 11 月 10 日（Zigbee 4.0） |
-| Zigbee Cluster Library Specification、文書 07-5123 | リビジョン 8、2019 年 12 月（最新の公開 ZCL） |
-
-Connectivity Standards Alliance は、2025 年 11 月に Zigbee 4.0 を発表しました。Zigbee 4.0 は、Core R23.2 に Base Device Behavior 3.1、Device Type Library 1.0、Zigbee Direct 1.1 を合わせたものです。Base Device Behavior は、コミッショニングの手順やタイムアウトなどの手順の集まりで、フレームではありません。Device Type Library は、デバイスタイプが持つ必要があるクラスターを示します。この 2 つの文書はフレームを追加しないため、変換にはこれらを含めていません。
-
-両方の文書の公式の入手元は、CSA のダウンロードフォームです：<https://csa-iot.org/developer-resource/specifications-download-request/>。
-
-**著作権。** 仕様の著作権は Connectivity Standards Alliance にあります。コメントは独自の言葉で書いた短い説明で、セクションへの参照を含みます。コメントは仕様のテキストのコピーではありません。識別子、番号、テーブルのデータは仕様のとおりです。コメントは仕様と合わせて読みます。

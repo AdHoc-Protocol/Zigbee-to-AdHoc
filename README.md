@@ -12,7 +12,7 @@ This project shows two things. First, AdHoc can build a universal protocol, and 
 - **Ten languages from one description**: C, C++ and Rust on a bare microcontroller, and also Java, C#, TypeScript, Go, Swift, Dart and Python on computers.
 - **No errors and no warnings.** AdHocAgent accepts every project: the core, each cluster alone, the devices, the examples, and all clusters together.
 
-**Contents:** [Two ideologies](#two-ideologies-of-a-protocol) · [One thermometer](#one-thermometer-two-protocols) · [Both cases](#adhoc-covers-both-cases) · [Two worlds](#two-worlds-one-description) · [No MQTT](#no-mqtt-your-own-broker-in-half-an-hour) · [Which protocol](#which-protocol-for-which-case) · [Organization](#how-the-description-is-organized) · [Describe a device](#describe-a-device) · [Mapping](#how-zigbee-maps-onto-adhoc) · [Sources](#sources-and-copyright)
+**Contents:** [Two ideologies](#two-ideologies-of-a-protocol) · [One thermometer](#one-thermometer-two-protocols) · [Both cases](#adhoc-covers-both-cases) · [Two worlds](#two-worlds-one-description) · [No MQTT](#no-mqtt-your-own-broker-in-half-an-hour) · [Which protocol](#which-protocol-for-which-case) · [Organization](#how-the-description-is-organized) · [Describe a device](#describe-a-device) · [Mapping](#how-zigbee-maps-onto-adhoc)
 
 ## Two ideologies of a protocol
 
@@ -322,10 +322,14 @@ AdHocAgent writes the numbers tables: the `/** packs … */` comments at the top
 
 ### Departures from the specification
 
-- **Not compatible on the wire, by design.** Compatibility is not a goal. The wire format of Zigbee includes the IEEE 802.15.4 PHY and MAC, the NWK and APS frame headers and the frame counters. It also includes the CCM* auxiliary security header and the MICs. AdHoc generates its own wire format, so none of these items goes on the wire. The numbers stay as constants and enums, for reference and for a bridge to a real Zigbee stack.
+<details>
+<summary>Security, routing and transport</summary>
+
 - **Security.** The description does not model the CCM* encryption of NWK and APS frames. It does not attach the encryption stages of the AdHoc transform chain. These stages need an operating system, and the firmware of most Zigbee devices has none. The keys and the commands of the key exchange (Transport Key, key negotiation, Verify Key, Confirm Key) are data in the description.
 - **Routing.** Route discovery, route record and source routing are NWK commands on `Link`. A router uses them to select the next hop of a `Mesh` tunnel.
 - **Fragmentation, APS acknowledgments and duplicate rejection** are the work of the AdHoc transport.
+
+</details>
 
 ### What is covered
 
@@ -361,16 +365,3 @@ The comments of the related items record these places. The main ones:
 - AdHoc does not accept an enum with one member. For this reason, a bitmap with only one defined bit is a constant or a `bool` field.
 
 </details>
-
-## Sources and copyright
-
-| Document | Version |
-|:--|:--|
-| Zigbee Specification (Core), CSA document 05-3474-23 | Revision 23.2, 10 November 2025 (Zigbee 4.0) |
-| Zigbee Cluster Library Specification, document 07-5123 | Revision 8, December 2019 (the latest public ZCL) |
-
-The Connectivity Standards Alliance announced Zigbee 4.0 in November 2025. Zigbee 4.0 is Core R23.2, together with Base Device Behavior 3.1, the Device Type Library 1.0 and Zigbee Direct 1.1. Base Device Behavior is a set of procedures, such as commissioning steps and timeouts, not frames. The Device Type Library tells which clusters a device type must have. These two documents add no frames, so the conversion does not include them.
-
-The official source of both documents is the download form of the CSA: https://csa-iot.org/developer-resource/specifications-download-request/.
-
-**Copyright.** The specifications are copyrighted by the Connectivity Standards Alliance. The comments are short descriptions in their own words, with references to sections. They are not copies of the text of the specification. Identifiers, numbers and table data are as in the specification. Read the comments together with the specifications.

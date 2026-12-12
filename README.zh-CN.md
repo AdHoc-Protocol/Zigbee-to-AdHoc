@@ -13,7 +13,7 @@
 - **一个描述，十种语言**：裸微控制器上的 C、C++ 和 Rust，以及计算机上的 Java、C#、TypeScript、Go、Swift、Dart 和 Python。
 - **没有错误，也没有警告**。AdHocAgent 接受每个项目：核心、单独的每个集群、设备、示例，以及合在一起的所有集群。
 
-**目录：** [两种理念](#two-ideologies-of-a-protocol) · [一个温度计](#one-thermometer-two-protocols) · [两种情况](#adhoc-covers-both-cases) · [两个世界](#two-worlds-one-description) · [不用 MQTT](#no-mqtt-your-own-broker-in-half-an-hour) · [何种协议](#which-protocol-for-which-case) · [组织方式](#how-the-description-is-organized) · [描述一个设备](#describe-a-device) · [映射](#how-zigbee-maps-onto-adhoc) · [来源](#sources-and-copyright)
+**目录：** [两种理念](#two-ideologies-of-a-protocol) · [一个温度计](#one-thermometer-two-protocols) · [两种情况](#adhoc-covers-both-cases) · [两个世界](#two-worlds-one-description) · [不用 MQTT](#no-mqtt-your-own-broker-in-half-an-hour) · [何种协议](#which-protocol-for-which-case) · [组织方式](#how-the-description-is-organized) · [描述一个设备](#describe-a-device) · [映射](#how-zigbee-maps-onto-adhoc)
 
 <a id="two-ideologies-of-a-protocol"></a>
 ## 协议的两种理念
@@ -339,10 +339,14 @@ AdHocAgent 写入编号表，即每个文件顶部的 `/** packs … */` 注释�
 <a id="departures-from-the-specification"></a>
 ### 与规范的偏离
 
-- **线上不兼容，这是有意的设计**。兼容不是目标。Zigbee 的线上格式包括 IEEE 802.15.4 PHY 和 MAC、NWK 和 APS 帧头部以及帧计数器。它还包括 CCM* 辅助安全头和 MIC。AdHoc 生成它自己的线上格式，因此这些条目都不上线。这些数字作为常量和枚举保留，供参考，也供通往真实 Zigbee 协议栈的桥接使用。
+<details>
+<summary>安全、路由和传输</summary>
+
 - **安全**。描述不对 NWK 帧和 APS 帧的 CCM* 加密建模。它不附加 AdHoc 变换链中的加密阶段，因为这些阶段需要操作系统，而大多数 Zigbee 设备的固件没有操作系统。密钥和密钥交换的命令（Transport Key、密钥协商、Verify Key、Confirm Key）在描述中是数据。
 - **路由**。路由发现、路由记录和源路由是 `Link` 上的 NWK 命令。路由器用它们为 `Mesh` 隧道选择下一跳。
 - **分片、APS 确认和重复帧剔除**是 AdHoc 传输层的工作。
+
+</details>
 
 <a id="what-is-covered"></a>
 ### 涵盖的内容
@@ -380,17 +384,3 @@ AdHocAgent 写入编号表，即每个文件顶部的 `/** packs … */` 注释�
 - AdHoc 不接受只有一个成员的枚举。因此，只有一个已定义位的位图是一个常量或一个 `bool` 字段。
 
 </details>
-
-<a id="sources-and-copyright"></a>
-## 来源与版权
-
-| 文档 | 版本 |
-|:--|:--|
-| Zigbee Specification (Core)，CSA 文档 05-3474-23 | 修订版 23.2，2025 年 11 月 10 日（Zigbee 4.0） |
-| Zigbee Cluster Library Specification，文档 07-5123 | 修订版 8，2019 年 12 月（最新的公开 ZCL） |
-
-Connectivity Standards Alliance 于 2025 年 11 月宣布了 Zigbee 4.0。Zigbee 4.0 即 Core R23.2，加上 Base Device Behavior 3.1、Device Type Library 1.0 和 Zigbee Direct 1.1。Base Device Behavior 是一组过程，例如调试入网的步骤和超时，而不是帧。Device Type Library 说明一种设备类型必须有哪些集群。这两份文档不增加帧，因此转换不包含它们。
-
-这两份文档的官方来源是 CSA 的下载表单：<https://csa-iot.org/developer-resource/specifications-download-request/>。
-
-**版权**。规范的版权归 Connectivity Standards Alliance 所有。注释是用自己的话写成的简短说明，并引用章节。它们不是规范文本的副本。标识符、数字和表格数据与规范中一致。请结合规范阅读注释。
