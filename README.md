@@ -291,6 +291,7 @@ AdHocAgent writes the numbers tables: the `/** packs … */` comments at the top
 | delivery from end to end across routers | `Mesh : VirtuallyConnects<Node, Node, Node>` with 65 536 tunnels, a 16-bit tunnel id as wide as a network address. It carries the APS security commands (actor `ApsSecurity`) and ZDP (actor `DeviceProfile`) |
 | a ZCL cluster | a project `Zcl<Cluster>` that extends `ZigbeeCore` |
 | the server side and the client side of a cluster | the hosts `<Cluster>Server` and `<Cluster>Client`, with `<Cluster>Link : Connects<<Cluster>Client, <Cluster>Server>` between them |
+| the APS data service that carries a ZCL frame | the transport that the application gives the generated connection (`External`) |
 | a command of a cluster | a pack in the host that sends it: commands from client to server in `<Cluster>Client`, from server to client in `<Cluster>Server`. The state of the link lets each side send its own commands |
 | the general commands (ZCL chapter 2) | packs of `ZclFoundation` at project level, in the Named Pack Set `ZclGeneralCommands`, sent in both directions on every cluster link |
 | the direction bit of the ZCL frame control | no field: the host that sends a general command gives its direction |
@@ -301,24 +302,6 @@ AdHocAgent writes the numbers tables: the `/** packs … */` comments at the top
 | transaction sequence numbers (ZDP, ZCL) | header fields `zdp_transaction` and `zcl_transaction`. In a frame of 127 octets, one octet costs less than the address of an RPC actor |
 | APS addressing of a ZCL frame: endpoints, group, profile | the header `ApsDelivery`. Each cluster adds its commands to it with `Modify<ApsDelivery>` (`<Cluster>ApsDelivery`), and to `ZclHeader` in the same way |
 | 64-bit IEEE address, 16-bit network address, 128-bit keys | the TYPEDEFs `IeeeAddress` (ulong), `NwkAddress` (ushort) and `Key128` (UInt128) |
-
-### Decisions taken in the conversion
-
-<details>
-<summary>Ten decisions and their reasons</summary>
-
-- **Projects, not one file.** A Zigbee device implements the stack and some clusters. The core is one project, and each cluster is a project that extends the core. A device extends the clusters that it has. The namespace is `org.unirail.Zigbee`.
-- **A cluster is two hosts.** ZCL gives every cluster a client side and a server side, and a device can have one side or both. For example, a light is the On/Off server, and a switch is the On/Off client. Each side is a host, so a device generates only the sides that it has.
-- **Each pack is in the host that sends it.** Each enum and constants set is in the host that owns it. The stack is in the body of `Node`, so cluster hosts carry none of it. The value sets of a cluster are in its server host, and they get to the client through `_<@<Cluster>Server>`. The project level of the core has only what every host needs.
-- **Shared value sets are in libraries.** Value sets that some clusters share are library projects (`*.lib.cs`). The clusters that use them extend them. Items that only one cluster uses, such as the OTA file format, are in the server host of that cluster.
-- **The cluster link is a direct connection** between client and server. In a real network, the ZCL frame goes through the APS data service of the stack. Here, the transport is the one that the application gives to the generated connection (`External`). The header `ApsDelivery` carries the addressing of the APS frame.
-- **Function-group actors with states that stay, not RPC.** Zigbee answers a request with a separate command and matches them with a transaction number. This number is a header field.
-- **The wire id of the `Mesh` tunnel is 127** in the numbers table of the core. The core gives the general commands no id, because the core never sends them, and each cluster project numbers them itself. With the tunnel at 17, a project that extends a cluster project met the tunnel and `DefaultResponse` under one id. The value 127 is above every id of a cluster link (82 at most) and below 128.
-- **Numeric values from the specification stay explicit**: command, cluster and attribute ids, status codes.
-- **One project for clusters with the same attributes.** Concentration Measurement and Water Content have one attribute layout under many ids. Each of them is one project with an `enum ClusterId`.
-- **Deprecated items stay**, with the word deprecated in their comments. A bridge meets them on real networks. Two packs with the same name, one in each direction (Iso7816 Tunnel `TransferApdu`), are two packs in two hosts.
-
-</details>
 
 ### Departures from the specification
 

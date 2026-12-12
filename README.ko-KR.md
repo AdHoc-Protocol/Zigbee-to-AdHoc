@@ -306,6 +306,7 @@ AdHocAgent는 번호 테이블을 씁니다: 각 파일 맨 위의 `/** packs �
 | 라우터를 거치는 종단 간 전달 | 터널 65 536개를 가진 `Mesh : VirtuallyConnects<Node, Node, Node>`, 네트워크 주소만큼 넓은 16비트 터널 ID. 이 연결은 APS 보안 명령(Actor `ApsSecurity`)과 ZDP(Actor `DeviceProfile`)를 운반합니다 |
 | ZCL 클러스터 | `ZigbeeCore`를 확장하는 프로젝트 `Zcl<Cluster>` |
 | 클러스터의 서버 쪽과 클라이언트 쪽 | 호스트 `<Cluster>Server`와 `<Cluster>Client`, 그리고 그 사이의 `<Cluster>Link : Connects<<Cluster>Client, <Cluster>Server>` |
+| ZCL 프레임을 나르는 APS 데이터 서비스 | 애플리케이션이 생성된 연결에 주는 전송(`External`) |
 | 클러스터의 명령 | 그 명령을 보내는 호스트 안의 pack: 클라이언트에서 서버로 가는 명령은 `<Cluster>Client`에, 서버에서 클라이언트로 가는 명령은 `<Cluster>Server`에 있습니다. 링크의 상태는 각 쪽이 자신의 명령을 보내도록 허용합니다 |
 | 일반 명령(ZCL 2장) | 프로젝트 수준의 `ZclFoundation` pack, Named Pack Set `ZclGeneralCommands`에 있으며, 모든 클러스터 링크에서 양방향으로 보냅니다 |
 | ZCL 프레임 제어의 방향 비트 | 필드 없음: 일반 명령을 보내는 호스트가 그 명령의 방향을 정합니다 |
@@ -316,25 +317,6 @@ AdHocAgent는 번호 테이블을 씁니다: 각 파일 맨 위의 `/** packs �
 | 트랜잭션 시퀀스 번호(ZDP, ZCL) | 헤더 필드 `zdp_transaction`과 `zcl_transaction`. 127옥텟 프레임에서는 옥텟 하나가 RPC Actor의 주소보다 비용이 적습니다 |
 | ZCL 프레임의 APS 주소 지정: 엔드포인트, 그룹, 프로파일 | 헤더 `ApsDelivery`. 각 클러스터는 `Modify<ApsDelivery>`(`<Cluster>ApsDelivery`)로 이 헤더에 자신의 명령을 추가하며, 같은 방식으로 `ZclHeader`에도 추가합니다 |
 | 64비트 IEEE 주소, 16비트 네트워크 주소, 128비트 키 | TYPEDEF `IeeeAddress`(ulong), `NwkAddress`(ushort), `Key128`(UInt128) |
-
-<a id="decisions-taken-in-the-conversion"></a>
-### 변환에서 내린 결정
-
-<details>
-<summary>결정 열 가지와 그 이유</summary>
-
-- **파일 하나가 아니라 프로젝트.** Zigbee 장치는 스택과 일부 클러스터를 구현합니다. 코어는 프로젝트 하나이고, 각 클러스터는 코어를 확장하는 프로젝트입니다. 장치는 자신이 가진 클러스터를 확장합니다. 네임스페이스는 `org.unirail.Zigbee`입니다.
-- **클러스터는 호스트 두 개.** ZCL은 모든 클러스터에 클라이언트 쪽과 서버 쪽을 주며, 장치는 한쪽 또는 양쪽을 가질 수 있습니다. 예를 들어 조명은 On/Off 서버이고, 스위치는 On/Off 클라이언트입니다. 각 쪽은 호스트이므로, 장치는 자신이 가진 쪽만 생성합니다.
-- **각 pack은 그 pack을 보내는 호스트 안에 있습니다.** 각 열거형과 상수 집합은 그것을 소유한 호스트 안에 있습니다. 스택은 `Node`의 본문에 있으므로 클러스터 호스트에는 스택이 전혀 없습니다. 클러스터의 값 집합은 그 클러스터의 서버 호스트에 있고, `_<@<Cluster>Server>`를 통해 클라이언트에 닿습니다. 코어의 프로젝트 수준에는 모든 호스트에 필요한 것만 있습니다.
-- **공유 값 집합은 라이브러리에 있습니다.** 여러 클러스터가 공유하는 값 집합은 라이브러리 프로젝트(`*.lib.cs`)입니다. 이 값 집합을 쓰는 클러스터가 이 프로젝트를 확장합니다. OTA 파일 형식처럼 클러스터 하나만 쓰는 항목은 그 클러스터의 서버 호스트에 있습니다.
-- **클러스터 링크는 클라이언트와 서버 사이의 직접 연결입니다.** 실제 네트워크에서는 ZCL 프레임이 스택의 APS 데이터 서비스를 거칩니다. 여기서 전송 계층은 애플리케이션이 생성된 연결에 주는 전송 계층(`External`)입니다. 헤더 `ApsDelivery`가 APS 프레임의 주소 지정을 운반합니다.
-- **RPC가 아니라 상태가 유지되는 함수 그룹 Actor.** Zigbee는 요청에 별도의 명령으로 응답하고, 트랜잭션 번호로 요청과 응답을 짝짓습니다. 이 번호는 헤더 필드입니다.
-- 코어의 번호 테이블에서 **`Mesh` 터널의 와이어 ID는 127입니다**. 코어는 일반 명령을 보내지 않으므로 일반 명령에 ID를 주지 않으며, 각 클러스터 프로젝트가 직접 번호를 매깁니다. 터널이 17일 때는 클러스터 프로젝트를 확장하는 프로젝트에서 터널과 `DefaultResponse`가 같은 ID에서 만났습니다. 값 127은 클러스터 링크의 모든 ID(최대 82)보다 크고 128보다 작습니다.
-- **사양의 숫자 값은 명시적으로 유지합니다**: 명령 ID, 클러스터 ID, 속성 ID, 상태 코드.
-- **같은 속성을 가진 클러스터는 프로젝트 하나.** Concentration Measurement와 Water Content는 여러 ID 아래에서 속성 배치 하나를 가집니다. 각각은 `enum ClusterId`를 가진 프로젝트 하나입니다.
-- **사용 중단된 항목은 유지하며**, 그 주석에 deprecated라는 단어를 붙입니다. 브리지는 실제 네트워크에서 이 항목을 만납니다. 방향마다 하나씩 같은 이름을 가진 pack 두 개(Iso7816 Tunnel `TransferApdu`)는 두 호스트에 있는 pack 두 개입니다.
-
-</details>
 
 <a id="departures-from-the-specification"></a>
 ### 사양과 다른 점

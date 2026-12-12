@@ -306,6 +306,7 @@ AdHocAgent 写入编号表，即每个文件顶部的 `/** packs … */` 注释�
 | 跨路由器的端到端送达 | `Mesh : VirtuallyConnects<Node, Node, Node>`，带 65 536 条隧道，16 位的隧道 ID 与网络地址同宽。它携带 APS 安全命令（Actor `ApsSecurity`）和 ZDP（Actor `DeviceProfile`） |
 | ZCL 集群 | 扩展 `ZigbeeCore` 的项目 `Zcl<Cluster>` |
 | 集群的服务器侧和客户端侧 | 主机 `<Cluster>Server` 和 `<Cluster>Client`，二者之间是 `<Cluster>Link : Connects<<Cluster>Client, <Cluster>Server>` |
+| 承载 ZCL 帧的 APS 数据服务 | 应用交给生成的连接的传输（`External`） |
 | 集群的命令 | 发送它的主机中的一个 pack：从客户端到服务器的命令在 `<Cluster>Client` 中，从服务器到客户端的命令在 `<Cluster>Server` 中。链路的状态让每一侧发送自己的命令 |
 | 通用命令（ZCL 第 2 章） | 项目级别的 `ZclFoundation` 的 pack，位于 Named Pack Set `ZclGeneralCommands` 中，在每条集群链路上双向发送 |
 | ZCL 帧控制中的方向位 | 没有字段：发送通用命令的主机给出它的方向 |
@@ -316,25 +317,6 @@ AdHocAgent 写入编号表，即每个文件顶部的 `/** packs … */` 注释�
 | 事务序号（ZDP、ZCL） | 头部字段 `zdp_transaction` 和 `zcl_transaction`。在 127 个八位组的帧中，一个八位组的代价小于一个 RPC Actor 的地址 |
 | ZCL 帧的 APS 寻址：端点、组、应用配置文件 | 头部 `ApsDelivery`。每个集群用 `Modify<ApsDelivery>`（`<Cluster>ApsDelivery`）把自己的命令加入其中，并以同样方式加入 `ZclHeader` |
 | 64 位 IEEE 地址、16 位网络地址、128 位密钥 | TYPEDEF `IeeeAddress`（ulong）、`NwkAddress`（ushort）和 `Key128`（UInt128） |
-
-<a id="decisions-taken-in-the-conversion"></a>
-### 转换中做出的决定
-
-<details>
-<summary>十项决定及其理由</summary>
-
-- **多个项目，而不是一个文件**。Zigbee 设备实现协议栈和一些集群。核心是一个项目，每个集群是一个扩展核心的项目。设备扩展它拥有的集群。命名空间是 `org.unirail.Zigbee`。
-- **一个集群就是两个主机**。ZCL 给每个集群一个客户端侧和一个服务器侧，设备可以有其中一侧或两侧。例如，灯是 On/Off 服务器，开关是 On/Off 客户端。每一侧都是一个主机，因此设备只生成它拥有的那些侧。
-- **每个 pack 位于发送它的主机中**。每个枚举和常量集位于拥有它的主机中。协议栈位于 `Node` 的主体中，因此集群主机不携带协议栈的任何部分。集群的值集位于它的服务器主机中，并通过 `_<@<Cluster>Server>` 到达客户端。核心的项目级别只有每个主机都需要的内容。
-- **共享的值集位于库中**。一些集群共用的值集是库项目（`*.lib.cs`）。使用这些值集的集群扩展它们。只有一个集群使用的条目，例如 OTA 文件格式，位于该集群的服务器主机中。
-- **集群链路是客户端和服务器之间的直接连接**。在真实网络中，ZCL 帧经过协议栈的 APS 数据服务。这里的传输层是应用交给生成的连接的那个传输层（`External`）。头部 `ApsDelivery` 携带 APS 帧的寻址。
-- **带持久状态的功能组 Actor，而不是 RPC**。Zigbee 用一条单独的命令应答请求，并用事务序号把二者配对。这个序号是一个头部字段。
-- **`Mesh` 隧道的线路 ID 是 127**，位于核心的编号表中。核心不给通用命令 ID，因为核心从不发送它们，每个集群项目自己为它们编号。隧道在 17 时，一个扩展集群项目的项目遇到隧道和 `DefaultResponse` 共用一个 ID。值 127 高于集群链路的每个 ID（最多 82），且低于 128。
-- **来自规范的数值保持显式**：命令、集群和属性 ID，状态码。
-- **属性相同的集群用一个项目**。Concentration Measurement 和 Water Content 在许多 ID 下有同一种属性布局。它们各自是一个带 `enum ClusterId` 的项目。
-- **已弃用的条目保留**，它们的注释中带有 deprecated 一词。桥接会在真实网络上遇到它们。同名的两个 pack，每个方向一个（Iso7816 Tunnel `TransferApdu`），是两个主机中的两个 pack。
-
-</details>
 
 <a id="departures-from-the-specification"></a>
 ### 与规范的偏离
